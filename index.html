@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Weather Widget</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Weather Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+  <style>
+    body {
+      background: linear-gradient(to right, #74ebd5, #9face6);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .weather-card {
+      border-radius: 20px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+      padding: 20px;
+      background: white;
+      max-width: 400px;
+      width: 100%;
+      text-align: center;
+    }
+    .weather-icon {
+      font-size: 60px;
+      margin: 20px 0;
+    }
+  </style>
+</head>
+<body>
+
+<div class="weather-card">
+  <h3 class="mb-3">🌤 Weather App</h3>
+
+  <div class="input-group mb-3">
+    <input type="text" id="cityInput" class="form-control" placeholder="Enter city name">
+    <button class="btn btn-primary" onclick="getWeather()">Search</button>
+  </div>
+
+  <div id="weatherResult" class="d-none">
+    <h4 id="cityName"></h4>
+    <div class="weather-icon">
+      <i id="weatherIcon" class=""></i>
+    </div>
+    <h2 id="temperature"></h2>
+    <p id="condition"></p>
+  </div>
+</div>
+
+<!-- Bootstrap Bundle -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+  const apiKey = "c46896109fd9e543c26a1f4765c46468"; // حط API Key بتاعك من OpenWeatherMap
+
+  async function getWeather(city) {
+    const input = document.getElementById("cityInput");
+    city = city || input.value.trim();
+    if (!city) return;
+
+    try {
+      const res = await fetch(`https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}&units=metric`);
+      const data = await res.json();
+
+      if (data.cod !== 200) {
+        alert("City not found!");
+        return;
+      }
+
+      // تخزين آخر مدينة
+      localStorage.setItem("lastCity", city);
+
+      document.getElementById("weatherResult").classList.remove("d-none");
+      document.getElementById("cityName").textContent = data.name + ", " + data.sys.country;
+      document.getElementById("temperature").textContent = `${Math.round(data.main.temp)}°C`;
+      document.getElementById("condition").textContent = data.weather[0].main;
+
+      // اختيار أيقونة
+      const icon = document.getElementById("weatherIcon");
+      icon.className = ""; // reset
+      const condition = data.weather[0].main.toLowerCase();
+      if (condition.includes("cloud")) icon.classList.add("fas", "fa-cloud");
+      else if (condition.includes("rain")) icon.classList.add("fas", "fa-cloud-showers-heavy");
+      else if (condition.includes("clear")) icon.classList.add("fas", "fa-sun");
+      else if (condition.includes("snow")) icon.classList.add("fas", "fa-snowflake");
+      else icon.classList.add("fas", "fa-smog");
+
+    } catch (err) {
+      console.error(err);
+      alert("Error fetching weather!");
+    }
+  }
+
+  // تحميل آخر مدينة عند فتح الصفحة
+  window.onload = () => {
+    const lastCity = localStorage.getItem("lastCity");
+    if (lastCity) {
+      document.getElementById("cityInput").value = lastCity;
+      getWeather(lastCity);
+    }
+  }
+</script>
+
+</body>
+</html>
